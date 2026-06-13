@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SleepFit - 개인 맞춤형 수면 진단 및 처방 서비스</title>
+  
+  <!-- Tailwind CSS v4 Browser Compiler for responsive visual layouts -->
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  
+  <!-- Lucide Icon Library -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Google Fonts: Space Grotesk for stats & Inter for readable prose -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-deep: #030308;
+      --bg-purple: #0F0523;
+      --accent-blue: #7AA2F7;
+      --accent-purple: #BB9AF7;
+      --accent-cyan: #2AC3DE;
+      --accent-pink: #F7768E;
+      --text-main: #FFFFFF;
+      --text-dim: rgba(255, 255, 255, 0.6);
+      --glass: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      
+      --font-display: 'Space Grotesk', 'Noto Sans KR', sans-serif;
+      --font-sans: 'Helvetica Neue', Arial, 'Inter', 'Noto Sans KR', sans-serif;
+    }
+    
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at 40% 10%, #150935, #04020c 60%, var(--bg-deep) 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+    
+    /* Liquid Background Fluid Blobs styling */
+    .liquid-blob-1 {
+      animation: fluidMove1 22s ease-in-out infinite alternate;
+    }
+    .liquid-blob-2 {
+      animation: fluidMove2 28s ease-in-out infinite alternate;
+    }
+    .liquid-blob-3 {
+      animation: fluidMove3 25s ease-in-out infinite alternate;
+    }
+    
+    @keyframes fluidMove1 {
+      0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+      50% { transform: translate(60px, -80px) scale(1.2) rotate(90deg); }
+      100% { transform: translate(-30px, 40px) scale(0.95) rotate(180deg); }
+    }
+    @keyframes fluidMove2 {
+      0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+      50% { transform: translate(-80px, 50px) scale(0.85) rotate(-120deg); }
+      100% { transform: translate(40px, -30px) scale(1.15) rotate(-240deg); }
+    }
+    @keyframes fluidMove3 {
+      0% { transform: translate(0, 0) scale(0.95); }
+      50% { transform: translate(70px, 60px) scale(1.12); }
+      100% { transform: translate(-50px, -40px) scale(1); }
+    }
+    
+    /* Elegant custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(5, 5, 16, 0.3);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(187, 154, 247, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(187, 154, 247, 0.5);
+    }
+    
+    /* Neon glow effects */
+    .glow-purple {
+      filter: drop-shadow(0 0 12px rgba(187, 154, 247, 0.5));
+    }
+    .glow-cyan, .glow-blue {
+      filter: drop-shadow(0 0 12px rgba(122, 162, 247, 0.5));
+    }
+    .text-glow-purple {
+      text-shadow: 0 0 15px rgba(187, 154, 247, 0.6);
+    }
+    .text-glow-cyan {
+      text-shadow: 0 0 15px rgba(122, 162, 247, 0.6);
+    }
+    
+    /* Real glassmorphism panels matching Design Guidelines with Liquid glass style */
+    .glass-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+      backdrop-filter: blur(25px) saturate(160%);
+      -webkit-backdrop-filter: blur(25px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 24px;
+      box-shadow: 
+        0 15px 45px -10px rgba(0, 0, 0, 0.5),
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.15);
+    }
+    
+    .glass-card-hover {
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-card-hover:hover {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.03) 100%);
+      border-color: rgba(255, 255, 255, 0.25);
+      transform: translateY(-4px) scale(1.01);
+      box-shadow: 
+        0 25px 50px -12px rgba(187, 154, 247, 0.18),
+        inset 0 1px 2px 0 rgba(255, 255, 255, 0.3);
+    }
+    
+    /* Stars layer decoration */
+    .star-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      background-color: #ffffff;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: twinkle var(--speed, 3s) infinite ease-in-out;
+      opacity: var(--base-opacity, 0.3);
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: var(--base-opacity, 0.3); transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.4); }
+    }
+    
+    /* Customized Form Inputs matching theme */
+    .theme-input {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(5px);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .theme-input:focus {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--accent-purple);
+      outline: none;
+      box-shadow: 
+        0 0 20px rgba(187, 154, 247, 0.25),
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    
+    /* Dynamic peer elements overrides for selection states */
+    .peer:checked + div {
+      border-color: rgba(187, 154, 247, 0.6) !important;
+      background: linear-gradient(135deg, rgba(187, 154, 247, 0.16) 0%, rgba(122, 162, 247, 0.06) 100%) !important;
+      box-shadow: 
+        0 8px 24px rgba(187, 154, 247, 0.2),
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.2) !important;
+      transform: scale(1.02);
+    }
+    
+    /* Keep health-based colors for fatigue ratings */
+    .peer:checked + div.peer-checked\:border-emerald-500\/60 {
+      border-color: rgba(16, 185, 129, 0.6) !important;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0.04) 100%) !important;
+      box-shadow: 
+        0 8px 24px rgba(16, 185, 129, 0.15),
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.1) !important;
+    }
+    .peer:checked + div.peer-checked\:border-indigo-500\/60 {
+      border-color: rgba(122, 162, 247, 0.6) !important;
+      background: linear-gradient(135deg, rgba(122, 162, 247, 0.16) 0%, rgba(122, 162, 247, 0.04) 100%) !important;
+      box-shadow: 
+        0 8px 24px rgba(122, 162, 247, 0.15),
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.1) !important;
+    }
+    
+    /* Score Circle Animated Dash */
+    .score-circle {
+      transition: stroke-dashoffset 1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    
+    /* UX Slide transition for forms */
+    @keyframes stepSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    #wizardStep1:not(.hidden),
+    #wizardStep2:not(.hidden),
+    #wizardStep3:not(.hidden),
+    #wizardStep4:not(.hidden) {
+      animation: stepSlideIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    
+    /* Liquid Chrome Range Silder components styling */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type=range]:focus {
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 8px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 9999px;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7AA2F7 0%, #BB9AF7 100%);
+      border: 2.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 12px rgba(187, 154, 247, 0.6);
+      cursor: pointer;
+      -webkit-appearance: none;
+      margin-top: -6px;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
+      box-shadow: 0 0 18px rgba(187, 154, 247, 0.8);
+    }
+  </style>
+</head>
+<body class="min-h-screen relative flex flex-col justify-between">
+
+  <!-- Twinkling Star Backdrop -->
+  <div id="starContainer" class="star-bg"></div>
+
+  <!-- Liquid Blobs Background (Reflecting light behind glass objects) -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="absolute top-[10%] left-[-10%] w-[30rem] h-[30rem] rounded-full bg-gradient-to-tr from-[#7AA2F7]/12 to-[#2AC3DE]/15 filter blur-[100px] liquid-blob-1"></div>
+    <div class="absolute bottom-[5%] right-[-10%] w-[38rem] h-[38rem] rounded-full bg-gradient-to-br from-[#BB9AF7]/18 to-[#F7768E]/10 filter blur-[120px] liquid-blob-2"></div>
+    <div class="absolute top-[45%] left-[25%] w-[22rem] h-[22rem] rounded-full bg-gradient-to-tr from-[#7AA2F7]/8 to-[#BB9AF7]/12 filter blur-[90px] liquid-blob-3"></div>
+  </div>
+
+  <!-- Global Toast Notification Center (Elegant slides) -->
+  <div id="toastContainer" class="fixed top-6 right-6 left-6 md:left-auto md:w-96 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+  <!-- Header Navigation -->
+  <header class="w-full max-w-7xl mx-auto px-6 py-6 flex justify-between items-center z-10 relative">
+    <div class="flex items-center gap-3 cursor-pointer" onclick="location.reload()">
+      <div class="p-2.5 rounded-xl bg-[#1A0B2E]/60 border border-[#BB9AF7]/20 text-[#BB9AF7] glow-purple">
+        <i data-lucide="moon-star" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h1 class="text-xl md:text-2xl font-bold font-display tracking-wider bg-gradient-to-r from-[#7AA2F7] to-[#BB9AF7] bg-clip-text text-transparent">SleepFit</h1>
+        <p class="text-[10px] text-[#7AA2F7]/80 tracking-widest font-mono uppercase">Personal Sleep Care</p>
+      </div>
+    </div>
+    
+    <!-- LocalStorage Load Quick Indicator -->
+    <div id="quickLoadButton" class="hidden">
+      <button onclick="loadLatestResult()" class="px-3 py-1.5 rounded-lg text-xs font-medium glass-card hover:bg-[#BB9AF7]/10 hover:border-[#BB9AF7]/30 text-[#BB9AF7] transition-all flex items-center gap-1.5 cursor-pointer">
+        <i data-lucide="history" class="w-3.5 h-3.5"></i>
+        <span>최근 결과 불러오기</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="w-full max-w-4xl mx-auto px-4 md:px-6 py-6 md:py-12 z-10 relative flex-grow flex flex-col justify-center">
+    
+    <!-- ==============================================
+         1. HERO LANDING VIEW (메인 화면)
+         ============================================== -->
+    <section id="heroSection" class="text-center py-6 md:py-12 flex flex-col items-center justify-center transition-all duration-500 ease-in-out">
+      <!-- Animated Center Icon Emblem -->
+      <div class="relative mb-8 group">
+        <div class="absolute inset-0 bg-[#BB9AF7]/10 rounded-full filter blur-2xl group-hover:bg-[#BB9AF7]/20 transition-all duration-700 w-32 h-32 mx-auto"></div>
+        <div class="w-28 h-28 rounded-full glass-card border border-white/10 flex items-center justify-center text-[#7AA2F7] relative z-10 mx-auto transition-transform duration-500 hover:rotate-12 hover:scale-105 shadow-2xl">
+          <i data-lucide="sparkles" class="w-12 h-12 text-[#BB9AF7] animate-pulse absolute -top-1 -right-1"></i>
+          <i data-lucide="bed-double" class="w-14 h-14"></i>
+        </div>
+      </div>
+
+      <h2 class="text-3xl md:text-5xl font-extrabold font-display tracking-tight text-white mb-4 max-w-2xl leading-tight">
+        내 생활습관에 맞는<br class="md:hidden">
+        <span class="bg-gradient-to-r from-[#7AA2F7] via-cyan-200 to-[#BB9AF7] bg-clip-text text-transparent text-glow-purple">적정 수면시간</span>을 알아보세요
+      </h2>
+      
+      <p class="text-sm md:text-lg text-slate-300/90 leading-relaxed max-w-xl mb-10 font-light">
+        나이, 키, 체중, 식습관, 운동 습관을 바탕으로 정밀 분석하여 나만을 위한 권장 수면 스케줄과 수면 부족 개선 방법을 맞춤 설계해 드립니다.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-4 items-center justify-center w-full max-w-md">
+        <button onclick="startIntakeWizard()" class="group w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-[#7AA2F7] to-[#BB9AF7] hover:brightness-110 text-slate-950 font-bold shadow-lg shadow-[#BB9AF7]/25 hover:scale-[1.02] active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer">
+          <span>수면 분석 시작하기</span>
+          <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+        </button>
+      </div>
+
+      <!-- Quick Concept Features Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-20 max-w-3xl w-full">
+        <div class="p-4 rounded-xl glass-card text-left">
+          <div class="text-[#BB9AF7] mb-2"><i data-lucide="clock" class="w-5 h-5"></i></div>
+          <h3 class="text-xs font-semibold text-slate-200">정량적 수면 계산</h3>
+          <p class="text-[11px] text-slate-400 mt-1">나이에 따른 가이드와 결손 비교 분석</p>
+        </div>
+        <div class="p-4 rounded-xl glass-card text-left">
+          <div class="text-[#7AA2F7] mb-2"><i data-lucide="activity" class="w-5 h-5"></i></div>
+          <h3 class="text-xs font-semibold text-slate-200">생체지수 & 라이프</h3>
+          <p class="text-[11px] text-slate-400 mt-1">BMI 기반 영양/운동 요소 가중 결합</p>
+        </div>
+        <div class="p-4 rounded-xl glass-card text-left">
+          <div class="text-[#7AA2F7] mb-2"><i data-lucide="zap" class="w-5 h-5"></i></div>
+          <h3 class="text-xs font-semibold text-slate-200">위험 요인 탐색</h3>
+          <p class="text-[11px] text-slate-400 mt-1">카페인, 수면방해 기전 기반 감지</p>
+        </div>
+        <div class="p-4 rounded-xl glass-card text-left">
+          <div class="text-[#BB9AF7] mb-2"><i data-lucide="check-square" class="w-5 h-5"></i></div>
+          <h3 class="text-xs font-semibold text-slate-200">행동 수정 치료</h3>
+          <p class="text-[11px] text-slate-400 mt-1">즉시 착수 가능한 단계별 수면 해결책</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==============================================
+         2. INTAKE MULTI-STEP WIZARD (입력 폼)
+         ============================================== -->
+    <section id="wizardSection" class="hidden max-w-2xl mx-auto w-full transition-all duration-500 ease-in-out">
+      <div class="glass-card rounded-2xl p-6 md:p-8 relative overflow-hidden">
+        <!-- Micro Fluid Progress Bar Indicator (UX Improvement) -->
+        <div class="absolute top-0 left-0 right-0 h-1 bg-white/5 overflow-hidden z-20">
+          <div id="wizardProgressBar" class="h-full bg-gradient-to-r from-[#7AA2F7] via-[#2AC3DE] to-[#BB9AF7] shadow-[0_1px_8px_rgba(187,154,247,0.7)] transition-all duration-500 ease-out" style="width: 25%;"></div>
+        </div>
+        
+        <!-- Stepper Header Visualizer -->
+        <div class="flex items-center justify-between mb-8 z-10 relative">
+          <div class="flex items-center gap-1.5 md:gap-3 w-full">
+            <!-- Step Item 1 -->
+            <div id="stepIndicator1" class="flex flex-col items-center text-center flex-1 relative">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold bg-[#7AA2F7] border border-[#BB9AF7] text-slate-950 shadow shadow-[#7AA2F7]/20 transition-all duration-300">1</div>
+              <span class="text-[10px] md:text-xs text-white font-bold mt-2">기본 정보</span>
+            </div>
+            <div class="h-0.5 bg-slate-800 flex-grow -mt-6" id="stepConnector1"></div>
+            <!-- Step Item 2 -->
+            <div id="stepIndicator2" class="flex flex-col items-center text-center flex-1 relative">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-400 transition-all duration-300">2</div>
+              <span class="text-[10px] md:text-xs text-slate-400 mt-2">수면 리듬</span>
+            </div>
+            <div class="h-0.5 bg-slate-800 flex-grow -mt-6" id="stepConnector2"></div>
+            <!-- Step Item 3 -->
+            <div id="stepIndicator3" class="flex flex-col items-center text-center flex-1 relative">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-400 transition-all duration-300">3</div>
+              <span class="text-[10px] md:text-xs text-slate-400 mt-2">식생활</span>
+            </div>
+            <div class="h-0.5 bg-slate-800 flex-grow -mt-6" id="stepConnector3"></div>
+            <!-- Step Item 4 -->
+            <div id="stepIndicator4" class="flex flex-col items-center text-center flex-1 relative">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-400 transition-all duration-300">4</div>
+              <span class="text-[10px] md:text-xs text-slate-400 mt-2">신체 활력</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wizard form component wrapping state values -->
+        <form id="sleepAnalyzeForm" onsubmit="handleFormSubmit(event)" novalidate>
+          
+          <!-- ==============================================
+               WIZARD STEP 1: BASIC INFORMATION
+               ============================================== -->
+          <div id="wizardStep1" class="transition-all duration-300 space-y-6">
+            <div class="border-b border-white/5 pb-4">
+              <h3 class="text-lg md:text-xl font-bold font-display text-white mb-1">기본 건강 프로필</h3>
+              <p class="text-xs text-slate-400">나이에 맞는 적정 권장 수면시간 표준 설정 및 건강 분석에 활용됩니다.</p>
+            </div>
+            
+            <div class="space-y-4">
+              <!-- Name Input -->
+              <div>
+                <label for="userName" class="block text-xs font-semibold text-slate-300 mb-1.5">이름 또는 닉네임</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500"><i data-lucide="user" class="w-4 h-4"></i></span>
+                  <input type="text" id="userName" name="userName" class="w-full theme-input py-3 pl-10 pr-4 rounded-xl text-sm text-white placeholder-slate-500" placeholder="본인 또는 닉네임을 입력하세요">
+                </div>
+              </div>
+
+              <!-- Metrics Row (Age, Height, Weight) -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label for="userAge" class="block text-xs font-semibold text-slate-300 mb-1.5">나이 (만 연령)</label>
+                  <div class="relative">
+                    <input type="number" id="userAge" name="userAge" min="5" max="110" class="w-full theme-input py-3 px-4 rounded-xl text-sm text-white placeholder-slate-500" placeholder="예: 18">
+                    <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 text-xs">세</span>
+                  </div>
+                </div>
+                <div>
+                  <label for="userHeight" class="block text-xs font-semibold text-slate-300 mb-1.5">키 (Height)</label>
+                  <div class="relative">
+                    <input type="number" id="userHeight" name="userHeight" min="100" max="250" class="w-full theme-input py-3 px-4 rounded-xl text-sm text-white placeholder-slate-500" placeholder="예: 172">
+                    <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 text-xs">cm</span>
+                  </div>
+                </div>
+                <div>
+                  <label for="userWeight" class="block text-xs font-semibold text-slate-300 mb-1.5">체중 (Weight)</label>
+                  <div class="relative">
+                    <input type="number" id="userWeight" name="userWeight" min="20" max="300" class="w-full theme-input py-3 px-4 rounded-xl text-sm text-white placeholder-slate-500" placeholder="예: 64">
+                    <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 text-xs">kg</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="pt-4 flex justify-between items-center">
+              <button type="button" onclick="goBackToHero()" class="px-4 py-3 rounded-xl border border-white/10 hover:bg-white/5 text-slate-300 text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="home" class="w-4 h-4 text-slate-400"></i>
+                <span>처음으로</span>
+              </button>
+              <button type="button" onclick="goToStep(2)" class="px-5 py-3 rounded-xl bg-gradient-to-r from-[#7AA2F7] to-[#BB9AF7] hover:brightness-110 text-slate-950 text-xs font-bold transition-all flex items-center gap-1 cursor-pointer">
+                <span>다음 단계로</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- ==============================================
+               WIZARD STEP 2: SLEEP INTENSITY WINDOWS
+               ============================================== -->
+          <div id="wizardStep2" class="hidden transition-all duration-300 space-y-6">
+            <div class="border-b border-white/5 pb-4">
+              <h3 class="text-lg md:text-xl font-bold font-display text-white mb-1">현재 수면 사이클 진단</h3>
+              <p class="text-xs text-slate-400">평균적인 수면량과 취침/기상 시나리오의 규칙성을 종합 평가합니다.</p>
+            </div>
+
+            <div class="space-y-5">
+              <!-- Average Sleep Duration Slider/Input -->
+              <div>
+                <label for="currentSleep" class="block text-xs font-semibold text-slate-300 mb-1.5">하루 평균 수면시간</label>
+                <div class="relative grid grid-cols-5 gap-3 items-center">
+                  <input type="range" id="currentSleepRange" name="currentSleepRange" min="3" max="14" step="0.5" value="6.5" class="col-span-4 accent-purple-500 h-1.5 bg-slate-900 rounded-lg cursor-pointer" oninput="document.getElementById('currentSleep').value = this.value">
+                  <div class="relative col-span-1">
+                    <input type="number" id="currentSleep" name="currentSleep" min="1" max="24" step="0.5" value="6.5" class="w-full theme-input py-2 px-1 text-center rounded-xl text-xs text-white" oninput="document.getElementById('currentSleepRange').value = this.value">
+                    <span class="absolute right-1 top-2.5 text-[9px] text-slate-500">시간</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bedtime / Wakeup Times -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="bedTime" class="block text-xs font-semibold text-slate-300 mb-1.5">실제 평균 취침 시간</label>
+                  <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500"><i data-lucide="moon" class="w-4 h-4"></i></span>
+                    <input type="time" id="bedTime" name="bedTime" value="01:30" class="w-full theme-input py-3 pl-10 pr-4 rounded-xl text-sm text-white">
+                  </div>
+                </div>
+                <div>
+                  <label for="wakeTime" class="block text-xs font-semibold text-slate-300 mb-1.5">평균 기상 시간</label>
+                  <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500"><i data-lucide="sun" class="w-4 h-4"></i></span>
+                    <input type="time" id="wakeTime" name="wakeTime" value="07:30" class="w-full theme-input py-3 pl-10 pr-4 rounded-xl text-sm text-white">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Dynamic Real-time Sleep-Wake analysis block (UX Improvement) -->
+              <div id="realtimeSleepCalcBlock" class="p-4 rounded-xl bg-slate-900/40 border border-white/5 space-y-2 hidden">
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-slate-400 font-medium">선택된 수면 지속 시간 (Time in Bed)</span>
+                  <span id="realtimeDurationVal" class="text-glow-cyan text-cyan-400 font-bold font-mono">0시간 0분</span>
+                </div>
+                <div id="realtimeDiscrepancyTip" class="text-[10px] text-slate-400 font-light leading-relaxed"></div>
+              </div>
+
+              <!-- Fatigue custom card radio selector -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">자고 일어났을 때 아침 피로도</label>
+                <div class="grid grid-cols-3 gap-3">
+                  <label class="cursor-pointer group">
+                    <input type="radio" name="fatigue" value="low" class="sr-only peer" checked>
+                    <div class="py-3 px-2 text-center rounded-xl glass-card border border-white/5 peer-checked:border-emerald-500/60 peer-checked:bg-emerald-500/5 group-hover:bg-white/5 transition-all flex flex-col items-center">
+                      <div class="p-1 rounded-full text-emerald-400 bg-emerald-500/10 mb-1"><i data-lucide="smile" class="w-4 h-4"></i></div>
+                      <span class="text-xs font-medium text-slate-200">낮음</span>
+                      <span class="text-[9px] text-slate-400 mt-0.5">상쾌한 아침</span>
+                    </div>
+                  </label>
+                  <label class="cursor-pointer group">
+                    <input type="radio" name="fatigue" value="medium" class="sr-only peer">
+                    <div class="py-3 px-2 text-center rounded-xl glass-card border border-white/5 peer-checked:border-indigo-500/60 peer-checked:bg-indigo-500/5 group-hover:bg-white/5 transition-all flex flex-col items-center">
+                      <div class="p-1 rounded-full text-indigo-400 bg-indigo-500/10 mb-1"><i data-lucide="meh" class="w-4 h-4"></i></div>
+                      <span class="text-xs font-medium text-slate-200">보통</span>
+                      <span class="text-[9px] text-slate-400 mt-0.5">평범하거나 약한 피로</span>
+                    </div>
+                  </label>
+                  <label class="cursor-pointer group">
+                    <input type="radio" name="fatigue" value="high" class="sr-only peer">
+                    <div class="py-3 px-2 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/5 group-hover:bg-white/5 transition-all flex flex-col items-center">
+                      <div class="p-1 rounded-full text-purple-400 bg-purple-500/10 mb-1"><i data-lucide="frown" class="w-4 h-4"></i></div>
+                      <span class="text-xs font-medium text-slate-200">높음</span>
+                      <span class="text-[9px] text-slate-400 mt-0.5">종일 무기력하고 졸림</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-4 flex justify-between">
+              <button type="button" onclick="goToStep(1)" class="px-4 py-3 rounded-xl border border-white/10 hover:bg-white/5 text-slate-300 text-xs font-medium transition-all flex items-center gap-1 cursor-pointer">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                <span>이전</span>
+              </button>
+              <button type="button" onclick="goToStep(3)" class="px-5 py-3 rounded-xl bg-gradient-to-r from-[#7AA2F7] to-[#BB9AF7] hover:brightness-110 text-slate-950 text-xs font-bold transition-all flex items-center gap-1 cursor-pointer">
+                <span>다음 단계로</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- ==============================================
+               WIZARD STEP 3: EATING & DIETARY HABITS
+               ============================================== -->
+          <div id="wizardStep3" class="hidden transition-all duration-300 space-y-6">
+            <div class="border-b border-white/5 pb-4">
+              <h3 class="text-lg md:text-xl font-bold font-display text-white mb-1">식생활 및 기호품 습관</h3>
+              <p class="text-xs text-slate-400">카페인과 밤 시간의 위장 부담은 깊은 수면(서파 수면)의 핵심 방해 인자입니다.</p>
+            </div>
+
+            <div class="space-y-4">
+              <!-- Dinner Time Selection -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-2">저녁 식사 완료 시간대</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="dinnerTime" value="before6" class="sr-only peer" checked>
+                    <div class="p-3 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-xs font-medium text-slate-300">
+                      오후 6시 이전
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="dinnerTime" value="6to8" class="sr-only peer">
+                    <div class="p-3 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-xs font-medium text-slate-300">
+                      오후 6시 ~ 8시
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="dinnerTime" value="after8" class="sr-only peer">
+                    <div class="p-3 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-xs font-medium text-slate-300">
+                      오후 8시 이후 (늦음)
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Late night snack frequency -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-2">밤늦은 야식 섭취 빈도</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="lateSnack" value="none" class="sr-only peer" checked>
+                    <div class="p-3 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-xs font-medium text-slate-300">
+                      거의 안 먹음
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="lateSnack" value="sometimes" class="sr-only peer">
+                    <div class="p-3 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-xs font-medium text-slate-300">
+                      가끔 먹음 (주 1~2회)
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="lateSnack" value="frequently" class="sr-only peer">
+                    <div class="p-3 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-xs font-medium text-slate-300">
+                      자주 먹음 (주 3회 이상)
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Caffeine habits -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-2">카페인 섭취 양상 (커피, 음료 등)</label>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="caffeine" value="none" class="sr-only peer" checked>
+                    <div class="py-2.5 px-2 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-xs text-slate-300">
+                      안 마심
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="caffeine" value="morning" class="sr-only peer">
+                    <div class="py-2.5 px-2 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-xs text-slate-300">
+                      오전 ~ 점심
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="caffeine" value="afternoon" class="sr-only peer">
+                    <div class="py-2.5 px-2 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-xs text-slate-300">
+                      오후 늦게
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="caffeine" value="night" class="sr-only peer">
+                    <div class="py-2.5 px-2 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-xs text-slate-300">
+                      밤 (취침 전)
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-4 flex justify-between">
+              <button type="button" onclick="goToStep(2)" class="px-4 py-3 rounded-xl border border-white/10 hover:bg-white/5 text-slate-300 text-xs font-medium transition-all flex items-center gap-1 cursor-pointer">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                <span>이전</span>
+              </button>
+              <button type="button" onclick="goToStep(4)" class="px-5 py-3 rounded-xl bg-gradient-to-r from-[#7AA2F7] to-[#BB9AF7] hover:brightness-110 text-slate-950 text-xs font-bold transition-all flex items-center gap-1 cursor-pointer">
+                <span>다음 단계로</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- ==============================================
+               WIZARD STEP 4: PHYSICAL EXERCISE HABITS
+               ============================================== -->
+          <div id="wizardStep4" class="hidden transition-all duration-300 space-y-6">
+            <div class="border-b border-white/5 pb-4">
+              <h3 class="text-lg md:text-xl font-bold font-display text-white mb-1">체계적인 신체 활동 진단</h3>
+              <p class="text-xs text-slate-400">규칙적이고 시간 조절이 병행된 운동 상태는 수면 파형 깊이에 깊게 기여합니다.</p>
+            </div>
+
+            <div class="space-y-4">
+              <!-- Exercise Frequency -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-2">운동 빈도</label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="exerciseFreq" value="none" class="sr-only peer" checked>
+                    <div class="py-2.5 px-1 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-xs text-slate-300">
+                      거의 안 함
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="exerciseFreq" value="1to2" class="sr-only peer">
+                    <div class="py-2.5 px-1 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-xs text-slate-300">
+                      주 1~2회
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="exerciseFreq" value="3to5" class="sr-only peer">
+                    <div class="py-2.5 px-1 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-xs text-slate-300">
+                      주 3~5회
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="exerciseFreq" value="daily" class="sr-only peer">
+                    <div class="py-2.5 px-1 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-xs text-slate-300">
+                      거의 매일
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Exercise Time Segment & Intensity -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-2">주로 운동하는 시간대</label>
+                  <div class="grid grid-cols-4 gap-2">
+                    <label class="cursor-pointer">
+                      <input type="radio" name="exerciseTime" value="morning" class="sr-only peer" checked>
+                      <div class="p-2 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-[11px] text-slate-300">
+                        아침
+                      </div>
+                    </label>
+                    <label class="cursor-pointer">
+                      <input type="radio" name="exerciseTime" value="afternoon" class="sr-only peer">
+                      <div class="p-2 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-[11px] text-slate-300">
+                        오후
+                      </div>
+                    </label>
+                    <label class="cursor-pointer">
+                      <input type="radio" name="exerciseTime" value="evening" class="sr-only peer">
+                      <div class="p-2 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-[11px] text-slate-300">
+                        저녁
+                      </div>
+                    </label>
+                    <label class="cursor-pointer">
+                      <input type="radio" name="exerciseTime" value="night" class="sr-only peer">
+                      <div class="p-2 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-[11px] text-slate-300">
+                        밤늦게
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-2">운동의 강도</label>
+                  <div class="grid grid-cols-3 gap-2">
+                    <label class="cursor-pointer">
+                      <input type="radio" name="exerciseIntensity" value="light" class="sr-only peer" checked>
+                      <div class="p-2 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-xs text-slate-300">
+                        가벼움
+                      </div>
+                    </label>
+                    <label class="cursor-pointer">
+                      <input type="radio" name="exerciseIntensity" value="medium" class="sr-only peer">
+                      <div class="p-2 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-xs text-slate-300">
+                        보통
+                      </div>
+                    </label>
+                    <label class="cursor-pointer">
+                      <input type="radio" name="exerciseIntensity" value="heavy" class="sr-only peer">
+                      <div class="p-2 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-xs text-slate-300">
+                        강함
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Exercise Duration -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-2">1회 평균 운동 시간</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="exerciseDuration" value="under30" class="sr-only peer" checked>
+                    <div class="p-3 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-xs font-medium text-slate-300">
+                      30분 미만
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="exerciseDuration" value="30to60" class="sr-only peer">
+                    <div class="p-3 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-xs font-medium text-slate-300">
+                      30분 ~ 60분
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="exerciseDuration" value="over60" class="sr-only peer">
+                    <div class="p-3 text-center rounded-xl glass-card border border-white/5 peer-checked:border-purple-500/60 peer-checked:bg-purple-500/10 hover:bg-white/3 transition-all text-xs font-medium text-slate-300">
+                      60분 이상
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="pt-6 flex justify-between items-center border-t border-white/5 mt-6">
+              <div class="flex gap-2">
+                <button type="button" onclick="goToStep(3)" class="px-4 py-3 rounded-xl border border-white/10 hover:bg-white/5 text-slate-300 text-xs font-medium transition-all flex items-center gap-1 cursor-pointer">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                  <span>이전</span>
+                </button>
+                <button type="button" onclick="resetFormInputs()" class="px-3 py-3 rounded-xl border border-rose-500/20 text-rose-400 hover:bg-rose-500/5 text-xs font-medium transition-all flex items-center gap-1 cursor-pointer" title="입력 데이터 초기화">
+                  <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                  <span class="hidden sm:inline">초기화</span>
+                </button>
+              </div>
+              <button type="submit" class="px-7 py-3 rounded-xl bg-gradient-to-r from-[#7AA2F7] to-[#BB9AF7] hover:brightness-110 text-slate-950 text-xs font-bold shadow-lg shadow-[#BB9AF7]/20 hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="activity" class="w-4 h-4"></i>
+                <span>나의 수면 분석하기</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==============================================
+         3. DIAGNOSTIC RESULTS VISUAL DASHBOARD (결과 화면)
+         ============================================== -->
+    <section id="resultsSection" class="hidden w-full transition-all duration-500 ease-in-out space-y-6">
+      
+      <!-- Top Landing Banner for personalized feedback -->
+      <div class="glass-card rounded-2xl p-6 relative overflow-hidden flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div class="absolute -top-12 -left-12 w-32 h-32 bg-[#BB9AF7]/10 rounded-full filter blur-xl"></div>
+        <div class="relative z-10 space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center p-1.5 rounded-lg bg-[#BB9AF7]/10 border border-[#BB9AF7]/20 text-[#BB9AF7]"><i data-lucide="clipboard-check" class="w-4 h-4"></i></span>
+            <span class="text-xs font-mono uppercase tracking-widest text-[#BB9AF7] font-bold">Sleep Diagnostic Report</span>
+          </div>
+          <h2 class="text-xl md:text-2xl font-extrabold text-white">
+            <span id="resultUserDisplayName" class="bg-gradient-to-r from-[#7AA2F7] via-cyan-200 to-[#BB9AF7] bg-clip-text text-transparent">익명</span>님의 맞춤 분석 리포트
+          </h2>
+          <p class="text-xs text-slate-400 font-light">인명 지표와 수면 패턴 가중치 분석 알고리즘이 완결되었습니다.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 w-full md:w-auto relative z-10">
+          <button onclick="backToForm()" class="flex-1 md:flex-initial px-3 py-2 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 hover:border-white/20 text-slate-200 text-xs font-medium transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="edit-3" class="w-3.5 h-3.5 text-slate-300"></i>
+            <span>지표 편집</span>
+          </button>
+          <button id="copyReportBtn" onclick="copyResultToClipboard()" class="flex-1 md:flex-initial px-3 py-2 rounded-lg bg-gradient-to-r from-[#7AA2F7]/20 to-[#BB9AF7]/20 hover:from-[#7AA2F7]/30 hover:to-[#BB9AF7]/30 border border-[#BB9AF7]/30 text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-md">
+            <i data-lucide="copy" class="w-3.5 h-3.5 text-[#BB9AF7]"></i>
+            <span>진단서 복사</span>
+          </button>
+          <button onclick="location.reload()" class="flex-1 md:flex-initial px-3 py-2 rounded-lg bg-[#BB9AF7]/10 hover:bg-[#BB9AF7]/20 border border-[#BB9AF7]/25 text-[#BB9AF7] text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-[#BB9AF7]"></i>
+            <span>다시 진단</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Bento Grid (Score, Badges, Metrics) -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+        
+        <!-- Pillar A: Radial Core Score (Score Ring Card) -->
+        <div class="md:col-span-4 glass-card rounded-2xl p-6 flex flex-col justify-between items-center text-center relative overflow-hidden">
+          <div class="absolute -bottom-10 -right-10 w-24 h-24 bg-[#BB9AF7]/5 rounded-full filter blur-xl"></div>
+          <h3 class="text-xs font-semibold text-slate-300 mb-6 uppercase tracking-wider">종합 수면 건강 점수</h3>
+          
+          <!-- SVG Radial Loader -->
+          <div class="relative w-40 h-40 flex items-center justify-center">
+            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+              <circle class="text-slate-900" stroke-width="8" stroke="currentColor" fill="transparent" r="40" cx="50" cy="50" />
+              <circle id="scoreInnerRing" class="score-circle" stroke-width="8" stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round" stroke="currentColor" fill="transparent" r="40" cx="50" cy="50" />
+            </svg>
+            <div class="absolute flex flex-col items-center">
+              <span id="resultScore" class="text-4xl md:text-5xl font-bold font-display tracking-tight text-white text-glow-purple">0</span>
+              <span class="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">SCORE / 100</span>
+            </div>
+          </div>
+
+          <!-- Grade Display -->
+          <div class="mt-6 space-y-1 w-full">
+            <div class="text-[10px] text-slate-400">수면 상태 등급</div>
+            <div id="resultGradePill" class="inline-flex items-center gap-1 px-4 py-1.5 rounded-full text-sm font-black uppercase text-glow-purple">
+              <span>GRADE</span>
+              <span id="resultGrade">F</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pillar B: Status Overview Dashboard -->
+        <div class="md:col-span-8 glass-card rounded-2xl p-6 flex flex-col justify-between space-y-6">
+          <div class="flex justify-between items-start">
+            <h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wider">주요 수면 지표 요약</h3>
+            <!-- State Badge mapping to Danger/Warning/Normal -->
+            <span id="resultStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border">
+              <span class="w-2 h-2 rounded-full animate-ping"></span>
+              <span id="resultStatusText">양호</span>
+            </span>
+          </div>
+
+          <!-- Highlight Deficit block -->
+          <div class="p-5 rounded-xl bg-white/[0.02] border border-white/5 space-y-2 relative overflow-hidden">
+            <div class="text-xs text-slate-400">수면 충족 상태 평가</div>
+            <div class="flex items-baseline gap-2">
+              <span id="resultDeficientVal" class="text-3xl md:text-4xl font-extrabold tracking-tight text-glow-cyan text-cyan-400">2.5시간 부족</span>
+              <span class="text-xs text-slate-300">상태입니다.</span>
+            </div>
+            <p id="resultDeficientTip" class="text-xs text-slate-400 font-light leading-relaxed">최소 영유아/소아/청년 성역 권장인 하루 최소 X시간 수면에 비해 현재 Y시간 수면으로 수면 결핍이 발생하고 있습니다.</p>
+          </div>
+
+          <!-- Simple progress bar layout (현재 수면 vs 목표 수면) -->
+          <div class="space-y-4">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-medium text-slate-300">수면 시간 비교 피드백</span>
+              <span class="text-slate-400 font-mono" id="currentVsMinLabel">현재 6.0h / 최소 표준 8.0h</span>
+            </div>
+            <div class="space-y-2">
+              <!-- Grid Bars -->
+              <div>
+                <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+                  <span>현재 나의 평균 수면시간</span>
+                  <span id="currentSleepBarLabel" class="font-semibold text-slate-200">6.5시간</span>
+                </div>
+                <div class="w-full bg-slate-900/80 rounded-full h-3.5 overflow-hidden border border-white/10 p-[2px]">
+                  <div id="currentSleepBar" class="bg-gradient-to-r from-[#BB9AF7] to-[#7AA2F7] h-full rounded-full transition-all duration-1000 shadow-[0_0_8px_rgba(122,162,247,0.4)]" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+                  <span>나의 발달 단계 목표 수면시간</span>
+                  <span id="targetSleepBarLabel" class="font-semibold text-slate-200">8.0시간</span>
+                </div>
+                <div class="w-full bg-slate-900/80 rounded-full h-3.5 overflow-hidden border border-white/10 p-[2px]">
+                  <div id="targetSleepBar" class="bg-gradient-to-r from-[#BB9AF7] via-[#7AA2F7] to-[#2AC3DE] h-full rounded-full transition-all duration-1000 shadow-[0_0_8px_rgba(42,195,222,0.4)]" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub grid: BMI Gauge and Sleep Schedule Map -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Card 1: BMI Metric Center -->
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between space-y-4 relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wider">신체 지수 파라미터 (BMI)</h3>
+            <span id="resultBmiBadge" class="inline-flex px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider">정상</span>
+          </div>
+          
+          <div class="flex items-baseline gap-2.5 py-2">
+            <span id="resultBmiVal" class="text-3xl md:text-4xl font-extrabold tracking-tight text-white">0.0</span>
+            <div class="text-xs text-slate-400">
+              <div>체질량지수 (BMI)</div>
+              <div id="bmiTextDescription" class="text-[10px] text-slate-500">키 0cm / 체중 0kg</div>
+            </div>
+          </div>
+
+          <!-- Interactive horizontal slide scale for BMI -->
+          <div class="space-y-2">
+            <div class="relative pt-1">
+              <div class="flex mb-1 items-center justify-between text-[9px] text-slate-500">
+                <span>저체중 (18.5)</span>
+                <span>정상 (23.0)</span>
+                <span>과체중 (25.0)</span>
+                <span>비만</span>
+              </div>
+              <div class="w-full bg-slate-950 rounded-full h-3 border border-white/5 relative p-[1px]">
+                <!-- Scale marks -->
+                <div class="absolute left-[35%] top-0 bottom-0 w-[1px] bg-white/10"></div>
+                <div class="absolute left-[58%] top-0 bottom-0 w-[1px] bg-white/10"></div>
+                <div class="absolute left-[70%] top-0 bottom-0 w-[1px] bg-white/10"></div>
+                
+                <!-- Sliding target indicator icon -->
+                <div id="bmiIndicatorPin" class="absolute h-5 w-2 bg-gradient-to-r from-[#7AA2F7] to-[#BB9AF7] rounded-full shadow -top-[5px] transition-all duration-1000 transform -translate-x-1/2" style="left: 0%"></div>
+              </div>
+            </div>
+            <p class="text-[10px] text-slate-500 font-light leading-relaxed">
+              * BMI는 수면 진단의 주요 가중 결정 기준은 아니나, 수면 효율 최적화를 위한 중요한 대사 참고 상태가 됩니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- Card 2: Optimum Chronotype Sleep Schedule -->
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between space-y-4 relative overflow-hidden bg-gradient-to-br from-[#1A0B2E]/30 to-[#050510]/50 border border-white/5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-yellow-400 animate-pulse"></i>
+              <span>개인 맞춤 취침 스케줄 가이드</span>
+            </h3>
+            <span class="text-[10px] font-semibold text-[#BB9AF7] bg-[#BB9AF7]/10 px-2 py-0.5 rounded-md">권장 스케줄</span>
+          </div>
+
+          <!-- Detailed Visual Path representation from recommended bedtime to wakeup -->
+          <div class="py-2 flex items-center justify-between text-center relative">
+            <div class="space-y-1 flex-1">
+              <div class="text-[10px] text-slate-400 font-light uppercase tracking-wider">추천 최적 취침 시간</div>
+              <div id="resultRecBedtime" class="text-lg md:text-xl font-bold text-[#7AA2F7] text-glow-cyan">오후 11:30</div>
+            </div>
+            
+            <!-- Sleek visual connecting bridge -->
+            <div class="flex-grow flex flex-col items-center justify-center relative px-2">
+              <div class="w-full border-t-2 border-dashed border-[#BB9AF7]/25 h-0 relative">
+                <div class="absolute inset-0 flex items-center justify-center -top-2">
+                  <i data-lucide="moon-star" class="w-5 h-5 text-[#7AA2F7] bg-[#050510] px-1 animate-bounce"></i>
+                </div>
+              </div>
+              <span id="resultRecDurationLabel" class="text-[9px] text-slate-400 font-mono mt-2 bg-[#050510]/80 border border-white/5 px-2 py-0.5 rounded-full">8시간 수면</span>
+            </div>
+
+            <div class="space-y-1 flex-1">
+              <div class="text-[10px] text-slate-400 font-light uppercase tracking-wider">입력한 기상 시간</div>
+              <div id="resultWakupTime" class="text-lg md:text-xl font-bold text-[#BB9AF7] text-glow-purple">오전 07:30</div>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-300 leading-relaxed font-light mt-2 p-3 rounded-lg bg-[#1A0B2E]/30 border border-[#BB9AF7]/10 text-center">
+            기상 시간(<span id="resultWakeTimeVal">07:30</span>) 기준, 최적의 전단 수면 주기 및 발달 단계 목표 수면 시간(<span id="resultRecGoalValue">8</span>시간)을 계산한 가장 인체 멜라토닌 유도와 매칭성이 뛰어난 <strong>권장 수면 개시 시점</strong>입니다.
+          </p>
+        </div>
+      </div>
+
+      <!-- Major Danger Triggers: Problem Factors (3 cards) -->
+      <div class="space-y-3">
+        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-widest pl-1">주요 문제 요인 감지 (TOP 3)</h3>
+        <div id="resultProblemContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Dynamically injected problem cards -->
+        </div>
+      </div>
+
+      <!-- Customized clinical action procedures -->
+      <div class="space-y-3">
+        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-widest pl-1">오늘 밤부터 실천할 수 있는 핵심 처방</h3>
+        <div id="resultRecommendationsContainer" class="space-y-3">
+          <!-- Dynamically injected prescription list -->
+        </div>
+      </div>
+
+      <!-- Safety Disclaimer -->
+      <div class="border-t border-white/5 pt-6 text-center">
+        <p class="text-[10px] text-slate-400 leading-relaxed max-w-2xl mx-auto font-light">
+          “이 결과는 의학적 진단이 아닌 생활습관 개선을 위한 참고용입니다. 지속적인 불면, 과도한 주간 졸림, 만성적 코골이 등 수면 장애 범주의 증상이나 건강 문제가 있다면 수면학 전문 의료진과 상의하는 것이 필요합니다.”
+        </p>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer block -->
+  <footer class="w-full border-t border-white/5 py-6 mt-12 text-center text-xs text-slate-500 relative z-10 bg-black/20">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div>
+        <p class="font-medium tracking-wide">© 2026 SleepFit. All rights reserved.</p>
+        <p class="text-[10px] text-slate-600 font-light mt-0.5">안전하고 정밀한 수면 성향 데이터 연산 엔진 v1.2</p>
+      </div>
+      <div class="flex gap-4 text-[11px] text-slate-500">
+        <span class="hover:text-purple-400 transition-colors">청년 수면 보호 협동 플랫폼</span>
+        <span>•</span>
+        <span class="hover:text-purple-400 transition-colors cursor-pointer" onclick="resetAllAppStorage()">데이터 초기화</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==============================================
+       4. LOGICAL AND ANALYTICAL JAVASCRIPT
+       ============================================== -->
+  <script>
+    // --------------------------------------------------
+    // Global App States & Cache References (Spaghetti Cleanup)
+    // --------------------------------------------------
+    let lastCalculatedReport = null;
+
+    // --------------------------------------------------
+    // Twinkling Star Field Generator
+    // --------------------------------------------------
+    function initStarBackdrop() {
+      const container = document.getElementById('starContainer');
+      if (!container) return;
+      container.innerHTML = '';
+      
+      const starCounts = Math.min(60, Math.floor(window.innerWidth / 20));
+      for (let i = 0; i < starCounts; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        
+        const size = Math.random() * 2 + 1;
+        const x = Math.random() * 100;
+        const y = Math.random() * 100;
+        const speed = Math.random() * 3 + 2;
+        const baseOpacity = Math.random() * 0.4 + 0.1;
+        
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.left = `${x}%`;
+        star.style.top = `${y}%`;
+        star.style.setProperty('--speed', `${speed}s`);
+        star.style.setProperty('--base-opacity', baseOpacity);
+        
+        container.appendChild(star);
+      }
+    }
+
+    // --------------------------------------------------
+    // Toast Alert Engine
+    // --------------------------------------------------
+    function showToast(message, type = 'error') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      toast.className = 'p-4 rounded-xl border backdrop-blur-md shadow-2xl flex items-start gap-3 transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto';
+      
+      // Theme matching
+      if (type === 'error') {
+        toast.className += ' bg-rose-950/80 border-rose-500/30 text-rose-200';
+      } else if (type === 'success') {
+        toast.className += ' bg-emerald-950/80 border-emerald-500/30 text-emerald-200';
+      } else {
+        toast.className += ' bg-slate-900/90 border-slate-700 text-slate-200';
+      }
+
+      const icon = type === 'error' ? 'alert-circle' : (type === 'success' ? 'check-circle' : 'info');
+      toast.innerHTML = `
+        <div class="flex-shrink-0 mt-0.5"><i data-lucide="${icon}" class="w-4 h-4"></i></div>
+        <div class="flex-1 text-xs font-semibold leading-relaxed">${message}</div>
+      `;
+
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      // Trigger animated entry
+      setTimeout(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      }, 50);
+
+      // Dismissal schedule
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => {
+          toast.remove();
+        }, 300);
+      }, 3500);
+    }
+
+    // --------------------------------------------------
+    // Multi-Step Wizard Navigation
+    // --------------------------------------------------
+    let currentStep = 1;
+
+    function goToStep(step) {
+      // 1. Validation for fields when advancing forward
+      if (step > currentStep) {
+        if (currentStep === 1) {
+          const nameInput = document.getElementById('userName').value.trim();
+          const ageInput = parseInt(document.getElementById('userAge').value);
+          const heightInput = parseFloat(document.getElementById('userHeight').value);
+          const weightInput = parseFloat(document.getElementById('userWeight').value);
+
+          if (!nameInput) {
+            showToast('익숙하고 편안한 이름 혹은 닉네임을 작성해주세요.');
+            return;
+          }
+          if (isNaN(ageInput) || ageInput < 5 || ageInput > 110) {
+            showToast('정확한 만 나이를 입력해 주세요. (5세 ~ 110세)');
+            return;
+          }
+          if (isNaN(heightInput) || heightInput < 100 || heightInput > 250) {
+            showToast('올바른 신장 수치를 입력해 주세요. (100cm ~ 250cm)');
+            return;
+          }
+          if (isNaN(weightInput) || weightInput < 20 || weightInput > 300) {
+            showToast('올바른 체중 수치를 입력해 주세요. (20kg ~ 300kg)');
+            return;
+          }
+        }
+        
+        if (currentStep === 2) {
+          const curSleep = parseFloat(document.getElementById('currentSleep').value);
+          if (isNaN(curSleep) || curSleep <= 0 || curSleep > 24) {
+            showToast('하루 평균 수면량을 정확히 기입해 주세요. (1시간 ~ 24시간)');
+            return;
+          }
+          
+          const bedTime = document.getElementById('bedTime').value;
+          const wakeTime = document.getElementById('wakeTime').value;
+          
+          if (!bedTime || !wakeTime) {
+            showToast('취침 시간과 기상 시간을 입력하셔야 정밀 사이클 분석이 이루어집니다.');
+            return;
+          }
+        }
+      }
+
+      // Hide all actual forms steps
+      for (let i = 1; i <= 4; i++) {
+        const component = document.getElementById(`wizardStep${i}`);
+        if (component) {
+          component.classList.add('hidden');
+        }
+      }
+
+      // Show current targeted step
+      const targetStepEl = document.getElementById(`wizardStep${step}`);
+      if (targetStepEl) {
+        targetStepEl.classList.remove('hidden');
+        currentStep = step;
+      }
+
+      // Update sleek progress bar dynamically (UX improvement)
+      const prgBar = document.getElementById('wizardProgressBar');
+      if (prgBar) {
+        prgBar.style.width = (step * 25) + '%';
+      }
+
+      // Reflect Indicators styles
+      for (let i = 1; i <= 4; i++) {
+        const ind = document.getElementById(`stepIndicator${i}`);
+        const connector = document.getElementById(`stepConnector${i}`);
+        
+        if (ind) {
+          const circle = ind.querySelector('div');
+          const title = ind.querySelector('span');
+          
+          if (i === step) {
+            // Active Step Styling
+            circle.className = 'w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold bg-[#7AA2F7] border border-[#BB9AF7] text-slate-950 shadow shadow-[#7AA2F7]/40 transition-all duration-300 transform scale-110';
+            title.className = 'text-[10px] md:text-xs text-[#7AA2F7] font-bold mt-2';
+          } else if (i < step) {
+            // Completed Step Styling
+            circle.className = 'w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold bg-[#1A0B2E]/80 border border-[#BB9AF7]/40 text-[#BB9AF7] transition-all duration-300';
+            title.className = 'text-[10px] md:text-xs text-[#BB9AF7]/80 font-medium mt-2';
+          } else {
+            // Unreached Step Styling
+            circle.className = 'w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-400 transition-all duration-300';
+            title.className = 'text-[10px] md:text-xs text-slate-400 mt-2';
+          }
+        }
+        
+        if (connector) {
+          if (i < step) {
+            connector.className = 'h-0.5 bg-gradient-to-r from-[#7AA2F7] to-[#1A0B2E]/60 flex-grow -mt-6';
+          } else {
+            connector.className = 'h-0.5 bg-slate-800 flex-grow -mt-6';
+          }
+        }
+      }
+
+      // Recalculate icon bounds
+      lucide.createIcons();
+    }
+
+    function startIntakeWizard() {
+      // Transition from Landing Hero to Multi-step wizard
+      document.getElementById('heroSection').classList.add('hidden');
+      document.getElementById('wizardSection').classList.remove('hidden');
+      
+      // Auto-set the first wizard step
+      goToStep(1);
+    }
+
+    function backToForm() {
+      document.getElementById('resultsSection').classList.add('hidden');
+      document.getElementById('wizardSection').classList.remove('hidden');
+      goToStep(1);
+    }
+
+    function resetFormInputs() {
+      if (confirm('모든 입력 필드와 선택사항을 디폴트로 리셋하시겠습니까?')) {
+        document.getElementById('sleepAnalyzeForm').reset();
+        document.getElementById('currentSleep').value = "6.5";
+        document.getElementById('currentSleepRange').value = "6.5";
+        goToStep(1);
+        showToast('설문지가 성공적으로 초기화되었습니다.', 'success');
+      }
+    }
+
+    // --------------------------------------------------
+    // Analytical Calculation Logic (수면 진밀 연산 엔진)
+    // --------------------------------------------------
+    function handleFormSubmit(event) {
+      event.preventDefault();
+
+      const name = document.getElementById('userName').value.trim();
+      const age = parseInt(document.getElementById('userAge').value);
+      const height = parseFloat(document.getElementById('userHeight').value);
+      const weight = parseFloat(document.getElementById('userWeight').value);
+      const currentSleep = parseFloat(document.getElementById('currentSleep').value);
+      const bedTime = document.getElementById('bedTime').value;
+      const wakeTime = document.getElementById('wakeTime').value;
+
+      // Extract Radio selections
+      const fatigue = document.querySelector('input[name="fatigue"]:checked').value;
+      const dinnerTime = document.querySelector('input[name="dinnerTime"]:checked').value;
+      const lateSnack = document.querySelector('input[name="lateSnack"]:checked').value;
+      const caffeine = document.querySelector('input[name="caffeine"]:checked').value;
+      
+      const exerciseFreq = document.querySelector('input[name="exerciseFreq"]:checked').value;
+      const exerciseTime = document.querySelector('input[name="exerciseTime"]:checked').value;
+      const exerciseIntensity = document.querySelector('input[name="exerciseIntensity"]:checked').value;
+      const exerciseDuration = document.querySelector('input[name="exerciseDuration"]:checked').value;
+
+      // --- Stage A: Recommendations based on developmental Age group
+      let minRecommend = 7;
+      let maxRecommend = 9;
+      let targetSleep = 8;
+      let ageGroupLabel = '성인 (26세 이상)';
+
+      if (age >= 13 && age <= 18) {
+        minRecommend = 8;
+        maxRecommend = 10;
+        targetSleep = 9;
+        ageGroupLabel = '청소년 (13~18세)';
+      } else if (age >= 19 && age <= 25) {
+        minRecommend = 7;
+        maxRecommend = 9;
+        targetSleep = 8;
+        ageGroupLabel = '청년 (19~25세)';
+      } else if (age < 13) {
+        minRecommend = 9;
+        maxRecommend = 11;
+        targetSleep = 10;
+        ageGroupLabel = '어린이 (13세 미만)';
+      }
+
+      // Deficient metric computation
+      const deficiency = Math.max(0, minRecommend - currentSleep);
+
+      // Deficiency Stage classification
+      let statusLabel = '양호';
+      let statusColorRef = 'emerald';
+      if (deficiency >= 2.0) {
+        statusLabel = '위험';
+        statusColorRef = 'rose';
+      } else if (deficiency >= 1.0) {
+        statusLabel = '부족';
+        statusColorRef = 'purple';
+      } else if (deficiency >= 0.5) {
+        statusLabel = '주의';
+        statusColorRef = 'indigo';
+      }
+
+      // --- Stage B: BMI Calculation
+      const heightInMeters = height / 100;
+      const bmi = parseFloat((weight / (heightInMeters * heightInMeters)).toFixed(1));
+
+      // --- Stage C: Sleep health Score deduction/crediting engine (Max 100)
+      let scoreSleepVal = 0;
+      let scoreRoutineVal = 0;
+      let scoreFoodVal = 15;
+      let scoreExerciseVal = 3;
+      let scoreFatigueVal = 0;
+
+      // 1. Recommended Sleep Sufficiency (Max 40)
+      const sleepRatio = Math.min(1, currentSleep / targetSleep);
+      scoreSleepVal = Math.floor(40 * sleepRatio);
+
+      // 2. Sleep Routine Regularity based on bedtime Hours (Max 20)
+      // Parse Bedtime to extract hour marker
+      const bedParts = bedTime.split(':');
+      const bedHour = parseInt(bedParts[0]);
+      const bedMin = parseInt(bedParts[1]);
+      
+      // Let's translate bedtime to a continuous scale where midnight is 0/24. 
+      // 22:00 is -2, 01:00 is +1, 04:00 is +4.
+      let bedtimeOffset = bedHour >= 12 ? bedHour - 24 : bedHour;
+      bedtimeOffset += (bedMin / 60);
+
+      if (bedtimeOffset >= -2 && bedtimeOffset <= 0.0) { // 10:00 PM ~ 12:00 AM (Extremely Sound)
+        scoreRoutineVal = 20;
+      } else if (bedtimeOffset > 0.0 && bedtimeOffset <= 1.0) { // 12:00 AM ~ 1:00 AM
+        scoreRoutineVal = 17;
+      } else if (bedtimeOffset > 1.0 && bedtimeOffset <= 2.0) { // 1:00 AM ~ 2:00 AM
+        scoreRoutineVal = 12;
+      } else if (bedtimeOffset > 2.0 && bedtimeOffset <= 4.0) { // 2:00 AM ~ 4:00 AM
+        scoreRoutineVal = 6;
+      } else { // After 4 AM or extremely early daytime
+        scoreRoutineVal = 2;
+      }
+
+      // 3. Eating Habits (Max 15)
+      if (dinnerTime === 'after8') scoreFoodVal -= 5;
+      if (lateSnack === 'frequently') scoreFoodVal -= 5;
+      else if (lateSnack === 'sometimes') scoreFoodVal -= 2;
+
+      if (caffeine === 'night') scoreFoodVal -= 5;
+      else if (caffeine === 'afternoon') scoreFoodVal -= 2;
+      scoreFoodVal = Math.max(0, scoreFoodVal);
+
+      // 4. Physical activity habits (Max 15)
+      // Base exercise points matching frequency
+      if (exerciseFreq === 'daily') scoreExerciseVal += 7;
+      else if (exerciseFreq === '3to5') scoreExerciseVal += 6;
+      else if (exerciseFreq === '1to2') scoreExerciseVal += 3;
+
+      // Duration additions
+      if (exerciseDuration === '30to60' || exerciseDuration === 'over60') scoreExerciseVal += 3;
+      
+      // Intensity additions
+      if (exerciseIntensity === 'medium' || exerciseIntensity === 'heavy') scoreExerciseVal += 2;
+
+      // Penalty for strenuous nighttime workouts
+      if (exerciseTime === 'night' && exerciseIntensity === 'heavy') {
+        scoreExerciseVal = Math.max(0, scoreExerciseVal - 3);
+      }
+      scoreExerciseVal = Math.min(15, scoreExerciseVal);
+
+      // 5. fatigue representation points (Max 10)
+      if (fatigue === 'low') scoreFatigueVal = 10;
+      else if (fatigue === 'medium') scoreFatigueVal = 6;
+      else if (fatigue === 'high') scoreFatigueVal = 2;
+
+      // Sum all elements
+      const finalScore = scoreSleepVal + scoreRoutineVal + scoreFoodVal + scoreExerciseVal + scoreFatigueVal;
+
+      // Define grade
+      let grade = 'F';
+      let gradeColor = 'from-rose-500 to-red-600 bg-rose-500/10 border-rose-500/30 text-rose-400';
+      
+      if (finalScore >= 90) {
+        grade = 'A';
+        gradeColor = 'from-emerald-400 to-cyan-500 bg-emerald-500/10 border-emerald-500/30 text-emerald-400';
+      } else if (finalScore >= 75) {
+        grade = 'B';
+        gradeColor = 'from-indigo-400 to-purple-500 bg-indigo-500/10 border-indigo-500/30 text-indigo-400';
+      } else if (finalScore >= 60) {
+        grade = 'C';
+        gradeColor = 'from-yellow-400 to-orange-500 bg-yellow-500/10 border-yellow-500/30 text-yellow-400';
+      } else if (finalScore >= 40) {
+        grade = 'D';
+        gradeColor = 'from-orange-500 to-rose-500 bg-orange-500/10 border-orange-500/30 text-orange-400';
+      }
+
+      // --- Stage D: Recommended Bedtime calculation
+      // Translate wakeup standard clock parts "HH:MM"
+      const wakeParts = wakeTime.split(':');
+      const wakeH = parseInt(wakeParts[0]);
+      const wakeM = parseInt(wakeParts[1]);
+
+      let wakeMinutes = wakeH * 60 + wakeM;
+      // Subtract recommended target sleep period converting into bedtime target min-hours
+      let recMinutes = wakeMinutes - (targetSleep * 60);
+      if (recMinutes < 0) {
+        recMinutes += 24 * 60; // Over midnight boundary
+      }
+
+      const recH = Math.floor(recMinutes / 60);
+      const recM = recMinutes % 60;
+      
+      // Formatting to elegant standard string
+      let period = '오전';
+      let displayH = recH;
+      if (recH >= 12) {
+        period = '오후';
+        displayH = recH > 12 ? recH - 12 : recH;
+      } else if (recH === 0) {
+        displayH = 12;
+      }
+      const recBedtimeFormatted = `${period} ${displayH}시 ${recM.toString().padStart(2, '0')}분`;
+
+      // --- Stage E: PROBLEM DETECTION (Prioritized TOP 3)
+      const problems = [];
+
+      // 1. Deficient sleep duration
+      if (currentSleep < minRecommend) {
+        problems.push({
+          id: 'deficiency',
+          priority: 1,
+          title: '절대적 수면 시간 부족',
+          text: `현재 평균 수면량은 ${currentSleep}시간으로 만 나이에 필요한 최소 권장량인 ${minRecommend}시간보다 ${deficiency}시간이 부족한 누적 피로 상태가 지속되고 있습니다.`,
+          icon: 'alert-triangle',
+          tip: '주말 몰아서 잠자기보다 주중 취침 리듬을 최소 30분 일찍 갖기 훈련으로 수면 부채(Sleep Debt)를 보정하세요.'
+        });
+      }
+
+      // 2. Evening/Night caffeine use
+      if (caffeine === 'night' || caffeine === 'afternoon') {
+        const severityStr = caffeine === 'night' ? '취침 전 밤늦게' : '늦은 오후';
+        problems.push({
+          id: 'caffeine',
+          priority: 2,
+          title: `${severityStr} 카페인 과다 노출`,
+          text: `카페인은 생체 심부 온도와 멜라토닌 유도를 억제하는 반감기가 5~6시간 이상 지속되는 특성을 갖습니다.`,
+          icon: 'coffee',
+          tip: '카페인은 가급적 오후 2시 이전에 음용하는 습관을 가져주어 뇌 내 아데노신 축적이 원활하게 도우세요.'
+        });
+      }
+
+      // 3. High waking fatigue
+      if (fatigue === 'high') {
+        problems.push({
+          id: 'high-fatigue',
+          priority: 3,
+          title: '아침 보상 기상 피로감 고착',
+          text: '자고 일어났음에도 비렘수면(NREM) 단계의 3단계 서파수면 진입이 차단되어 누적 피로 물질 분해가 이루어지지 못했습니다.',
+          icon: 'battery-low',
+          tip: '스마트폰 등 블루라이트를 취침 1시간 전 완전 소등하고 암막 블라인드로 침실 환경의 암도를 높여보세요.'
+        });
+      }
+
+      // 4. Excessive dinner time
+      if (dinnerTime === 'after8') {
+        problems.push({
+          id: 'late-dinner',
+          priority: 4,
+          title: '오후 8시 이후 지연 저녁식사',
+          text: '지연된 식사는 취침 도중 위경련 및 위장 자극, 소화 효소 분비를 야기해 뇌가 각성 상태를 호소하게 합니다.',
+          icon: 'utensils',
+          tip: '가급적 식사는 잠들기 최소 3~4시간 전에 완료하여 혈류가 위장으로 쏠려 잠을 방해하는 현상을 예방하세요.'
+        });
+      }
+
+      // 5. Frequent midnight snacks
+      if (lateSnack === 'frequently') {
+        problems.push({
+          id: 'snack-freq',
+          priority: 5,
+          title: '습관적 잦은 야식 섭취',
+          text: '심야 야식은 인슐린 수치를 고조시켜 지방 합성을 늘릴 뿐 아니라 뇌파의 렝(REM) 주기를 빈번하게 유발해 불면을 초래합니다.',
+          icon: 'cookie',
+          tip: '자기 직전 극심한 허기가 있다면 우유 반 컵이나 카모마일 티 등의 따뜻한 무카페인 음료로 대치해 보아 소화 구조를 편하게 하세요.'
+        });
+      }
+
+      // 6. Late night bedtime
+      if (bedtimeOffset >= 1.0) { // After 1:00 AM
+        problems.push({
+          id: 'late-sleep',
+          priority: 6,
+          title: '오전 1시 이후 지연 취침',
+          text: '인체 멜라토닌과 세포 재생 성장 로테이션이 이루어지는 최적 시간(오후 11시 ~ 오전 2시)을 도과하여 깊은 서파(Slow-wave) 수면의 회복 혜택을 놓치고 있습니다.',
+          icon: 'clock',
+          tip: '새벽형 스마트폰 사용을 억제하고 집안 거실 조도 낮추기를 11시 단계부터 연습하십시오.'
+        });
+      }
+
+      // 7. Night physical intense workout
+      if (exerciseTime === 'night' && (exerciseIntensity === 'heavy' || exerciseIntensity === 'medium')) {
+        problems.push({
+          id: 'night-workout',
+          priority: 7,
+          title: '야간형 고강도 격렬 활동',
+          text: '밤 시간대의 격렬한 심장 자극 운동은 교감 신경망을 과흥분시켜 체열 발산과 심박수 다운에 걸리는 시간을 크게 복잡화시킵니다.',
+          icon: 'zap',
+          tip: '강한 근력 운동은 취침 3시간 전에 반드시 매듭짓고, 밤늦은 보조 시간엔 차분한 요가 및 정적인 시퀀스로 혈행을 가다듬으십시오.'
+        });
+      }
+
+      // 8. General lack of workout
+      if (exerciseFreq === 'none') {
+        problems.push({
+          id: 'no-exercise',
+          priority: 8,
+          title: '만성적이고 극심한 운동 부족',
+          text: '체내 적정 아데노신 축적과 신체 전도성 멜라토닌 주기를 도울 대사 에너지 소모 주기가 작동하지 않아 깊은 숙면 유도가 막힙니다.',
+          icon: 'dumbbell',
+          tip: '하루 20분씩 햇볕이 잘 드는 점심 무렵에 가볍게 공원 산책을 하며 멜라토닌 합성을 도우시는 걸 권유합니다.'
+        });
+      }
+
+      // Sort problems based on Priority criteria and slice TOP 3
+      problems.sort((a, b) => a.priority - b.priority);
+      const topProblems = problems.slice(0, 3);
+
+      // Package everything as a payload
+      const analysisReport = {
+        name,
+        age,
+        ageGroupLabel,
+        height,
+        weight,
+        currentSleep,
+        targetSleep,
+        minRecommend,
+        deficiency,
+        statusLabel,
+        statusColorRef,
+        bmi,
+        finalScore,
+        grade,
+        gradeColor,
+        recBedtimeFormatted,
+        wakeTime,
+        topProblems,
+        formData: {
+          userName: name,
+          userAge: age,
+          userHeight: height,
+          userWeight: weight,
+          currentSleep,
+          bedTime,
+          wakeTime,
+          fatigue,
+          dinnerTime,
+          lateSnack,
+          caffeine,
+          exerciseFreq,
+          exerciseTime,
+          exerciseIntensity,
+          exerciseDuration
+        },
+        timestamp: new Date().toLocaleString()
+      };
+
+      // Push payload to local storage
+      localStorage.setItem('sleepfit_results', JSON.stringify(analysisReport));
+
+      // Invoke Dashboard Draw
+      renderResultsToScreen(analysisReport);
+    }
+
+    // --------------------------------------------------
+    // Visual Report Renderer (결과 출력 및 렌더링)
+    // --------------------------------------------------
+    function renderResultsToScreen(report) {
+      // 클립보드 복사를 위해 레포트 정보를 전역 변수에 백업해 둡니다.
+      lastCalculatedReport = report;
+
+      // 1. Display panels swap
+      document.getElementById('wizardSection').classList.add('hidden');
+      document.getElementById('resultsSection').classList.remove('hidden');
+
+      // 2. Set basic string values
+      document.getElementById('resultUserDisplayName').innerText = report.name || '익명';
+      document.getElementById('resultScore').innerText = report.finalScore;
+
+      // 3. SVG progress circular trigger (offset mapping)
+      // Circle circ = 2 * PI * R (R=40 -> circ = 251.2)
+      const scoreRing = document.getElementById('scoreInnerRing');
+      if (scoreRing) {
+        const offset = 251.2 - (251.2 * report.finalScore) / 100;
+        scoreRing.style.strokeDashoffset = offset;
+        
+        // Color mapping matching score
+        if (report.finalScore >= 90) {
+          scoreRing.setAttribute('stroke', '#7AA2F7'); // Accent Blue
+        } else if (report.finalScore >= 75) {
+          scoreRing.setAttribute('stroke', '#BB9AF7'); // Accent Purple
+        } else if (report.finalScore >= 60) {
+          scoreRing.setAttribute('stroke', '#E0AF68'); // Amber
+        } else {
+          scoreRing.setAttribute('stroke', '#F7768E'); // Rose
+        }
+      }
+
+      // 4. Grade Badge Draw
+      const gradePill = document.getElementById('resultGradePill');
+      const gradeSpan = document.getElementById('resultGrade');
+      gradeSpan.innerText = report.grade;
+      gradePill.className = `inline-flex items-center gap-1 px-4 py-1.5 rounded-full text-sm font-black uppercase text-glow-purple border bg-gradient-to-r ${report.gradeColor}`;
+
+      // 5. Status Overview config
+      const badge = document.getElementById('resultStatusBadge');
+      const badgeText = document.getElementById('resultStatusText');
+      
+      let badgeClasses = 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10';
+      let badgeDotColor = 'bg-emerald-500';
+      if (report.statusLabel === '위험') {
+        badgeClasses = 'border-rose-500/30 text-rose-400 bg-rose-500/10';
+        badgeDotColor = 'bg-rose-500';
+      } else if (report.statusLabel === '부족') {
+        badgeClasses = 'border-purple-500/30 text-purple-400 bg-purple-500/10';
+        badgeDotColor = 'bg-purple-500';
+      } else if (report.statusLabel === '주의') {
+        badgeClasses = 'border-indigo-500/30 text-indigo-400 bg-indigo-500/10';
+        badgeDotColor = 'bg-indigo-500';
+      }
+      badge.className = `inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full border ${badgeClasses}`;
+      badge.querySelector('span:first-child').className = `w-2 h-2 rounded-full animate-ping ${badgeDotColor}`;
+      badgeText.innerText = report.statusLabel;
+
+      // Deficiency dynamic text setting
+      const defValEl = document.getElementById('resultDeficientVal');
+      const defTipEl = document.getElementById('resultDeficientTip');
+      
+      if (report.deficiency > 0) {
+        defValEl.innerText = `${report.deficiency}시간 부족`;
+        defValEl.className = 'text-3xl md:text-4xl font-extrabold tracking-tight text-glow-rose text-rose-400';
+        defTipEl.innerHTML = `${report.name}님의 연령 연합 단계인 <strong>${report.ageGroupLabel}</strong>에서는 하루에 최저 <strong>${report.minRecommend}h ~ ${report.targetSleep}h</strong>의 잠이 의학적으로 필요합니다. 현재 평균 ${report.currentSleep}시간 주무시고 계셔, 매일 약 <strong>${report.deficiency}시간</strong>의 수면 부채가 산출되고 있습니다.`;
+      } else {
+        defValEl.innerText = '수면 충족 완료! ✨';
+        defValEl.className = 'text-3xl md:text-4xl font-extrabold tracking-tight text-glow-emerald text-emerald-400';
+        defTipEl.innerHTML = `대단합니다! ${report.name}님의 연령군 <strong>${report.ageGroupLabel}</strong> 권장 최소 기준치(${report.minRecommend}시간)를 훌륭히 유지하고 계시어 신체 및 뇌 기능 회복 주기가 우수하게 이루어지고 있습니다.`;
+      }
+
+      // Comparison Progress details
+      document.getElementById('currentVsMinLabel').innerText = `현재 ${report.currentSleep}h / 최저권장 ${report.minRecommend}h (목표 ${report.targetSleep}h)`;
+      document.getElementById('currentSleepBarLabel').innerText = `${report.currentSleep}시간`;
+      document.getElementById('targetSleepBarLabel').innerText = `${report.targetSleep}시간`;
+
+      // Set width animations with caps
+      const curWidth = Math.min(100, (report.currentSleep / 14) * 100);
+      const tarWidth = Math.min(100, (report.targetSleep / 14) * 100);
+      setTimeout(() => {
+        document.getElementById('currentSleepBar').style.width = `${curWidth}%`;
+        document.getElementById('targetSleepBar').style.width = `${tarWidth}%`;
+      }, 150);
+
+      // 6. BMI Gauge config
+      const bmiValEl = document.getElementById('resultBmiVal');
+      const bmiBadgeEl = document.getElementById('resultBmiBadge');
+      const bmiDescEl = document.getElementById('bmiTextDescription');
+      const bmiPin = document.getElementById('bmiIndicatorPin');
+
+      bmiValEl.innerText = report.bmi;
+      bmiDescEl.innerText = `신장 ${report.height}cm / 체중 ${report.weight}kg 기반 연산 지수`;
+
+      let bmiLabel = '정상';
+      let bmiColor = 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400';
+      let pinPercent = 40; // center-ish
+
+      if (report.bmi < 18.5) {
+        bmiLabel = '저체중';
+        bmiColor = 'bg-cyan-500/10 border-cyan-500/20 text-cyan-400';
+        pinPercent = Math.max(10, (report.bmi / 18.5) * 35);
+      } else if (report.bmi >= 18.5 && report.bmi < 23) {
+        bmiLabel = '정상';
+        bmiColor = 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400';
+        pinPercent = 35 + ((report.bmi - 18.5) / 4.5) * 23;
+      } else if (report.bmi >= 23 && report.bmi < 25) {
+        bmiLabel = '과체중';
+        bmiColor = 'bg-amber-500/10 border-amber-500/20 text-amber-400';
+        pinPercent = 58 + ((report.bmi - 23) / 2) * 12;
+      } else {
+        bmiLabel = '비만';
+        bmiColor = 'bg-rose-500/10 border-rose-500/20 text-rose-400';
+        pinPercent = Math.min(95, 70 + ((report.bmi - 25) / 15) * 25);
+      }
+      
+      bmiBadgeEl.innerText = bmiLabel;
+      bmiBadgeEl.className = `inline-flex px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ${bmiColor}`;
+      
+      setTimeout(() => {
+        bmiPin.style.left = `${pinPercent}%`;
+      }, 150);
+
+      // 7. Recommended Times details
+      document.getElementById('resultRecBedtime').innerText = report.recBedtimeFormatted;
+      document.getElementById('resultWakupTime').innerText = formatTimeToAmPm(report.wakeTime);
+      document.getElementById('resultRecDurationLabel').innerText = `${report.targetSleep}시간 숙면 매치`;
+      document.getElementById('resultWakeTimeVal').innerText = formatTimeToAmPm(report.wakeTime);
+      document.getElementById('resultRecGoalValue').innerText = report.targetSleep;
+
+      // 8. Render Problem Cards
+      const probContainer = document.getElementById('resultProblemContainer');
+      probContainer.innerHTML = '';
+
+      if (report.topProblems.length === 0) {
+        probContainer.innerHTML = `
+          <div class="col-span-3 p-6 rounded-xl glass-card text-center border-emerald-500/20 bg-emerald-500/5 space-y-2">
+            <span class="inline-flex justify-center p-3 rounded-full bg-emerald-500/10 text-emerald-400 mb-1"><i data-lucide="check" class="w-6 h-6"></i></span>
+            <h4 class="text-sm font-bold text-slate-100">위험 요인이 감지되지 않았습니다</h4>
+            <p class="text-xs text-slate-400">규칙적이고 훌륭한 라이프스타일을 통해 고도로 안정된 순면 리듬을 보전하는 상태입니다. 지금처럼 유지해 주세요!</p>
+          </div>
+        `;
+      } else {
+        report.topProblems.forEach((prob, idx) => {
+          const card = document.createElement('div');
+          card.className = 'p-5 rounded-xl glass-card border-[#F7768E]/20 bg-[#F7768E]/5 hover:bg-[#F7768E]/10 hover:border-[#F7768E]/35 transition-all flex flex-col justify-between space-y-3';
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center justify-center p-2 rounded-lg bg-[#F7768E]/10 text-[#F7768E]"><i data-lucide="${prob.icon}" class="w-4 h-4"></i></span>
+                <span class="text-[9px] font-mono font-bold text-[#F7768E] tracking-wider bg-[#F7768E]/5 border border-[#F7768E]/15 px-2 py-0.5 rounded uppercase">CRITICAL #${idx+1}</span>
+              </div>
+              <h4 class="text-xs font-bold text-slate-200 mb-1">${prob.title}</h4>
+              <p class="text-[11px] text-slate-400 leading-relaxed font-light">${prob.text}</p>
+            </div>
+            <div class="pt-2 border-t border-white/5 flex items-start gap-1">
+              <span class="text-[#F7768E] select-none text-xs">◆</span>
+              <p class="text-[10px] text-slate-300 font-medium italic">${prob.tip}</p>
+            </div>
+          `;
+          probContainer.appendChild(card);
+        });
+      }
+
+      // 9. Render Prescription list
+      const prescriptionContainer = document.getElementById('resultRecommendationsContainer');
+      prescriptionContainer.innerHTML = '';
+
+      if (report.topProblems.length === 0) {
+        prescriptionContainer.innerHTML = `
+          <div class="p-5 rounded-xl glass-card border-emerald-500/20 text-center text-xs text-emerald-400">
+            기본 식생활과 운동 등 전 지표가 퍼펙트하여 개선 권장사항이 생략되었습니다. 꾸준성과 습관성을 이행하여 수면 복원력을 계속 보유해 보세요.
+          </div>
+        `;
+      } else {
+        report.topProblems.forEach((prob) => {
+          const item = document.createElement('div');
+          item.className = 'p-4 rounded-xl glass-card border-l-4 border-l-[#BB9AF7] border-y-white/5 border-r-white/5 bg-[#1A0B2E]/10 hover:bg-[#1A0B2E]/15 flex items-start gap-4 transition-all duration-200';
+          item.innerHTML = `
+            <div class="p-2.5 rounded-lg bg-[#BB9AF7]/10 text-[#BB9AF7] flex-shrink-0 mt-0.5">
+              <i data-lucide="check-square" class="w-4 h-4"></i>
+            </div>
+            <div class="space-y-1">
+              <div class="text-xs font-bold text-slate-100 flex items-center gap-1.5">
+                <span>[${prob.title}]에 대한 수정 행동 요법</span>
+              </div>
+              <p class="text-xs text-[#7AA2F7] leading-relaxed font-semibold">${prob.tip}</p>
+              <p class="text-[10.5px] text-slate-400 leading-relaxed font-light mt-1">심박을 떨어뜨리는 깊은 복식 호흡이나 38도 미만의 족욕을 병행하면 뇌파가 원활한 전구 멜라토닌 유도로 이어져, 입면 소요 시간이 대폭 줄어드는 검증 치료가 가능합니다.</p>
+            </div>
+          `;
+          prescriptionContainer.appendChild(item);
+        });
+      }
+
+      // 10. Smooth scroll trigger to results
+      document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      // Refresh icons binding inside results
+      lucide.createIcons();
+    }
+
+    // Helper: format standard ISO time to AM/PM formatting
+    function formatTimeToAmPm(timeString) {
+      if (!timeString) return '';
+      const parts = timeString.split(':');
+      const hour = parseInt(parts[0]);
+      const min = parseInt(parts[1]);
+      
+      let period = '오전';
+      let displayH = hour;
+      if (hour >= 12) {
+        period = '오후';
+        displayH = hour > 12 ? hour - 12 : hour;
+      } else if (hour === 0) {
+        displayH = 12;
+      }
+      return `${period} ${displayH}:${min.toString().padStart(2, '0')}`;
+    }
+
+    // --------------------------------------------------
+    // Persistent Storage sync
+    // --------------------------------------------------
+    function loadLatestResult() {
+      const saved = localStorage.getItem('sleepfit_results');
+      if (saved) {
+        try {
+          const report = JSON.parse(saved);
+          
+          // 이전 입력값들을 폼에 복원하여 추후 수정하기 용이하게 만듭니다.
+          seedFormInputs(report.formData);
+          
+          // Render result screen
+          document.getElementById('heroSection').classList.add('hidden');
+          document.getElementById('wizardSection').classList.add('hidden');
+          document.getElementById('resultsSection').classList.remove('hidden');
+          renderResultsToScreen(report);
+          
+          showToast('최근에 수행된 수면 진단 진료 리포트를 복원하였습니다.', 'success');
+        } catch (e) {
+          console.error(e);
+          showToast('저장된 진료 데이터를 해독하는 도중 유실을 감지하여 초기화하였습니다.');
+        }
+      }
+    }
+
+    function seedFormInputs(formData) {
+      if (!formData) return;
+      document.getElementById('userName').value = formData.userName || '';
+      document.getElementById('userAge').value = formData.userAge || '';
+      document.getElementById('userHeight').value = formData.userHeight || '';
+      document.getElementById('userWeight').value = formData.userWeight || '';
+      document.getElementById('currentSleep').value = formData.currentSleep || '6.5';
+      document.getElementById('currentSleepRange').value = formData.currentSleep || '6.5';
+      document.getElementById('bedTime').value = formData.bedTime || '01:30';
+      document.getElementById('wakeTime').value = formData.wakeTime || '07:30';
+
+      // Seed radio elements carefully helper
+      selectRadio('fatigue', formData.fatigue);
+      selectRadio('dinnerTime', formData.dinnerTime);
+      selectRadio('lateSnack', formData.lateSnack);
+      selectRadio('caffeine', formData.caffeine);
+      selectRadio('exerciseFreq', formData.exerciseFreq);
+      selectRadio('exerciseTime', formData.exerciseTime);
+      selectRadio('exerciseIntensity', formData.exerciseIntensity);
+      selectRadio('exerciseDuration', formData.exerciseDuration);
+    }
+
+    function selectRadio(name, value) {
+      if (!value) return;
+      const r = document.querySelector(`input[name="${name}"][value="${value}"]`);
+      if (r) r.checked = true;
+    }
+
+    function checkSavedLogs() {
+      const saved = localStorage.getItem('sleepfit_results');
+      const containerPill = document.getElementById('quickLoadButton');
+      if (saved && containerPill) {
+        containerPill.classList.remove('hidden');
+      }
+    }
+
+    function resetAllAppStorage() {
+      if (confirm('SleepFit에 저장되어 있는 최근 진단 리포트를 비우시겠습니까? 브라우저의 내부 기록이 완전 제거되며 되돌릴 수 없습니다.')) {
+        localStorage.removeItem('sleepfit_results');
+        showToast('로컬 수면 로그 백업 레코드가 리셋되었습니다.', 'success');
+        setTimeout(() => {
+          location.reload();
+        }, 500);
+      }
+    }
+
+    function goBackToHero() {
+      document.getElementById('wizardSection').classList.add('hidden');
+      document.getElementById('heroSection').classList.remove('hidden');
+    }
+
+    function copyResultToClipboard() {
+      if (!lastCalculatedReport) {
+        showToast('복사할 의학적 진단서 레포트가 존재하지 않습니다.');
+        return;
+      }
+      
+      const r = lastCalculatedReport;
+      let text = `✨ [SleepFit 개인 맞춤 수면 진단 소견서] ✨\n`;
+      text += `대상: ${r.name || '익명'}님 | 연령대: ${r.ageGroupLabel} (만 ${r.age}세)\n`;
+      text += `신체조건: BMI ${r.bmi} | 진단시각: ${r.timestamp || new Date().toLocaleString()}\n`;
+      text += `-------------------------------------------------\n`;
+      text += `📊 종합 건강 점수: ${r.finalScore}점 / 100점 (수면 상태 등급: ${r.grade})\n`;
+      
+      if (r.deficiency > 0) {
+        text += `⚠️ 수면 충족도: 권장 최소 수면량 대비 [ ${r.deficiency}시간 부족 ] 상태\n`;
+      } else {
+        text += `✅ 수면 충족도: 적정 수면 권장량을 완벽히 유지하고 있습니다.\n`;
+      }
+      
+      text += `💤 평균 하루 수면: ${r.currentSleep}시간 / 단계별 목표 수면: ${r.targetSleep}시간\n`;
+      text += `🕰️ 맞춤 추천 취침 개시 시각: [ ${r.recBedtimeFormatted} ]\n`;
+      text += `-------------------------------------------------\n`;
+      
+      if (r.topProblems && r.topProblems.length > 0) {
+        text += `🔍 핵심 수면 장애 방해 유발 요인 (Top ${r.topProblems.length}):\n`;
+        r.topProblems.forEach((p, idx) => {
+          text += `  [${idx+1}] ${p.title}\n`;
+          text += `      ㄴ 분석: ${p.text}\n`;
+          text += `      ㄴ 처방 요령: ${p.tip}\n`;
+        });
+        text += `-------------------------------------------------\n`;
+      }
+      text += `💡 본 가이드는 수면 행동 요법 이론을 전제로 설계된 자조 솔루션입니다.\n`;
+      text += `기록을 메모하여 행동 수정 일지(Sleep Diary)로 활용하세요!`;
+      
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('진단 소견서가 클립보드에 무사히 복사되었습니다! 친구나 담당의와 상의해 보세요.', 'success');
+      }).catch(err => {
+        console.error('Copy to clipboard failed:', err);
+        showToast('클립보드 저장 제약 조건이 감지되었습니다. 직접 메모하는 것을 제안합니다.');
+      });
+    }
+
+    function calculateTimeDifference(start, end) {
+      if (!start || !end) return 0;
+      const sParts = start.split(':');
+      const eParts = end.split(':');
+      const sMin = parseInt(sParts[0]) * 60 + parseInt(sParts[1]);
+      const eMin = parseInt(eParts[0]) * 60 + parseInt(eParts[1]);
+      
+      let diff = eMin - sMin;
+      if (diff < 0) {
+        diff += 24 * 60; // Crosses Midnight
+      }
+      return diff; // in minutes
+    }
+
+    function updateRealtimeSleepSummary() {
+      const bedTime = document.getElementById('bedTime').value;
+      const wakeTime = document.getElementById('wakeTime').value;
+      const currentSleep = parseFloat(document.getElementById('currentSleep').value);
+      const block = document.getElementById('realtimeSleepCalcBlock');
+      const durationVal = document.getElementById('realtimeDurationVal');
+      const discrepancyTip = document.getElementById('realtimeDiscrepancyTip');
+      
+      if (!bedTime || !wakeTime || isNaN(currentSleep)) {
+        if (block) block.classList.add('hidden');
+        return;
+      }
+      
+      const diffMin = calculateTimeDifference(bedTime, wakeTime);
+      const diffHrs = diffMin / 60;
+      
+      if (block) block.classList.remove('hidden');
+      
+      if (durationVal) {
+        const hrs = Math.floor(diffMin / 60);
+        const mins = diffMin % 60;
+        durationVal.innerText = mins > 0 ? `${hrs}시간 ${mins}분` : `${hrs}시간`;
+      }
+      
+      if (discrepancyTip) {
+        const delta = Math.abs(diffHrs - currentSleep);
+        if (delta > 0.45) { // If there's an active difference larger than ~25-30 minutes
+          discrepancyTip.innerHTML = `<span class="text-amber-400 font-semibold">💡 행동수정 분석 팁:</span> 침대에 누워있는 시간(TIB)인 <strong>${diffHrs.toFixed(1)}시간</strong>이 실제 수면했다고 답해주신 <strong>${currentSleep.toFixed(1)}시간</strong>과 약 <strong>${delta.toFixed(1)}시간</strong>의 유의미한 차이를 보입니다. 잠들기까지 평균 20분 이상 소요(입면 긴장)되거나, 새벽 중 깨어나는 각성 빈도가 높음을 시사할 수 있으므로 잠들기 전 전자기기 조작 차단이 강력 처방됩니다.`;
+        } else {
+          discrepancyTip.innerHTML = `<span class="text-emerald-400 font-semibold">✨ 정상 패턴 부합:</span> 침대 취침 간격(${diffHrs.toFixed(1)}시간)과 실제 평균 수면량(${currentSleep.toFixed(1)}시간)의 수치가 긴밀하게 동기화되어 높은 수면 연속성을 잘 실천하고 있습니다.`;
+        }
+      }
+    }
+
+    function bindRealtimeFormValidation() {
+      const inputs = [
+        { id: 'userName', validate: val => val.trim().length > 0 },
+        { id: 'userAge', validate: val => { const a = parseInt(val); return !isNaN(a) && a >= 5 && a <= 110; } },
+        { id: 'userHeight', validate: val => { const h = parseFloat(val); return !isNaN(h) && h >= 100 && h <= 250; } },
+        { id: 'userWeight', validate: val => { const w = parseFloat(val); return !isNaN(w) && w >= 20 && w <= 300; } }
+      ];
+      
+      inputs.forEach(item => {
+        const el = document.getElementById(item.id);
+        if (el) {
+          el.addEventListener('input', () => {
+            if (item.validate(el.value)) {
+              el.classList.remove('border-rose-500/50', 'bg-rose-500/5');
+              el.classList.add('border-emerald-500/40', 'bg-emerald-500/5');
+            } else {
+              el.classList.remove('border-emerald-500/40', 'bg-emerald-500/5');
+              el.classList.add('border-rose-500/50', 'bg-rose-500/5');
+            }
+          });
+        }
+      });
+    }
+
+    // --------------------------------------------------
+    // Event listener setup
+    // --------------------------------------------------
+    window.addEventListener('load', () => {
+      initStarBackdrop();
+      lucide.createIcons();
+      checkSavedLogs();
+
+      // Bind event listeners for real-time sleep-wake summary (UX Spaghetti Cleanup)
+      const bedTimeInput = document.getElementById('bedTime');
+      const wakeTimeInput = document.getElementById('wakeTime');
+      const currentSleepInput = document.getElementById('currentSleep');
+      const currentSleepRange = document.getElementById('currentSleepRange');
+      
+      if (bedTimeInput) bedTimeInput.addEventListener('input', updateRealtimeSleepSummary);
+      if (wakeTimeInput) wakeTimeInput.addEventListener('input', updateRealtimeSleepSummary);
+      
+      if (currentSleepInput) {
+        currentSleepInput.addEventListener('input', () => {
+          if (currentSleepRange) currentSleepRange.value = currentSleepInput.value;
+          updateRealtimeSleepSummary();
+        });
+      }
+      if (currentSleepRange) {
+        currentSleepRange.addEventListener('input', () => {
+          if (currentSleepInput) currentSleepInput.value = currentSleepRange.value;
+          updateRealtimeSleepSummary();
+        });
+      }
+      
+      // Perform initial render for inputs
+      updateRealtimeSleepSummary();
+      
+      // Form fields visual validation feedback on input (Step 1 UX)
+      bindRealtimeFormValidation();
+    });
+
+    // Handle resizing responsiveness to expand star backdrops
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        initStarBackdrop();
+      }, 300);
+    });
+  </script>
+</body>
+</html>
